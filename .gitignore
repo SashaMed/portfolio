@@ -1,0 +1,6 @@
+# Raw captures: ~450 MB, and mojo.mp4 alone is over GitHub's 100 MB file limit.
+# Only the encoded files in media/ belong in the repo.
+_source/
+
+Thumbs.db
+.DS_Store

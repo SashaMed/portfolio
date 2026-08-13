@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexander Mednis - Unity Gameplay &amp; Multiplayer Developer</title>
+<script data-goatcounter="https://sashamed.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{
+  --paper:#F2F0EA;
+  --paper-2:#E7E4DB;
+  --card:#FFF;
+  --ink:#000;
+  --ink-dim:#6E6C66;
+  --night:#0B0F1E;
+  --night-2:#141A2E;
+  --on-night:#EDEFF5;
+  --on-night-dim:#8D96AE;
+  /* pulled from the Mission Jet Shield footage so the video sits in the page, not on it */
+  --game:#77B57F;
+  --game-2:#66A46E;
+  --on-game:#0D2113;
+  --on-game-dim:#2F5637;
+  --mojo:#5FBFAE;
+  --mojo-2:#4FAC9B;
+  --on-mojo:#08241E;
+  --on-mojo-dim:#255249;
+  --juicy:#F5B32D;
+  --juicy-2:#E0A11C;
+  --on-juicy:#2A1B00;
+  --on-juicy-dim:#5B4410;
+  --spy:#1B1233;
+  --spy-2:#291B4A;
+  --on-spy:#EDE7FA;
+  --on-spy-dim:#9C8FC4;
+  --accent:#FF4A1C;
+  --accent-2:#1B3DF5;
+  --highlight:#E4FF3C;
+  --mono:ui-monospace,"Cascadia Mono","Consolas","Courier New",monospace;
+  --display:"Arial Narrow","Helvetica Neue Condensed",Impact,system-ui,sans-serif;
+  --wrap:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--mono)}
+a{color:inherit;text-decoration:none}
+video,iframe,img{display:block;max-width:100%}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:60;background:var(--night);border-bottom:3px solid #000}
+.nav-in{max-width:var(--wrap);margin:0 auto;padding:15px 24px;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;color:var(--on-night)}
+.brand{font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-size:15px}
+.brand i{color:var(--accent);font-style:normal}
+.nav-links{display:flex;gap:20px;font-size:12px;text-transform:uppercase;letter-spacing:.09em}
+.nav-links a{padding:3px 0;border-bottom:2px solid transparent;color:var(--on-night-dim)}
+.nav-links a:hover{color:var(--on-night);border-bottom-color:var(--accent)}
+
+/* ---------- shared ---------- */
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+section{padding:60px 0;border-bottom:3px solid #000}
+.num{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 9px;
+  font:700 12px/1 var(--mono);letter-spacing:.12em}
+.title{font:700 clamp(24px,3.4vw,40px)/1 var(--display);text-transform:uppercase}
+.head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:28px}
+.badge{font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  border:2px solid currentColor;padding:5px 8px}
+.badge.solo{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:2px solid #000;background:var(--card);color:#000;padding:9px 15px;
+  font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:4px 4px 0 #000;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.btn.primary{background:var(--accent);color:#fff}
+
+ul.pts{list-style:none}
+ul.pts li{position:relative;padding-left:17px;margin-bottom:7px;font-size:15px;line-height:1.45}
+ul.pts.big{margin-top:22px}
+ul.pts.big li{font-size:clamp(15px,1.25vw,17px);margin-bottom:10px;padding-left:22px}
+ul.pts li::before{content:"\2192";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+/* ---------- media ---------- */
+.frame{border:3px solid #000;background:#000;overflow:hidden;position:relative}
+.frame.v{aspect-ratio:9/16}          /* 1080x1920 */
+.frame.t{aspect-ratio:1008/2244}     /* phone capture, taller than 9:16 */
+.frame.i{aspect-ratio:1170/2532}     /* iphone capture */
+.frame.h{aspect-ratio:16/9}
+.frame.p{aspect-ratio:4/5}           /* 1080x1350, the creative format */
+/* each aspect gets its own width, picked so both portrait formats end up
+   the same height (~710px): nothing is cropped and sections still line up */
+.media .frame{margin:0 auto;max-width:100%}
+.media .frame.v{width:400px}   /* 9:16  -> 711 tall */
+.media .frame.t{width:320px}   /* 9:20  -> 712 tall */
+.media .frame.i{width:328px}   /* 1170x2532 -> 710 tall */
+.media .frame.p{width:400px}   /* 4:5   -> 500 tall */
+.media .frame.h{width:100%}    /* 16:9  -> fills the wide column */
+.frame video{width:100%;height:100%;object-fit:cover;background:#000}
+
+/* click-to-play facade: nothing loads until the user asks for it */
+.facade{width:100%;height:100%;position:relative;cursor:pointer;border:0;padding:0;
+  background:#11141F center/cover no-repeat;display:block}
+.facade::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+  width:64px;height:64px;border:3px solid #fff;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;transition:background .15s,transform .1s}
+.play::before{content:"";border-left:18px solid #fff;border-top:12px solid transparent;
+  border-bottom:12px solid transparent;margin-left:5px}
+.facade:hover .play{background:var(--accent);transform:translate(-50%,-50%) scale(1.06)}
+.facade .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:10px 12px;
+  font:700 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:left}
+.frame iframe{width:100%;height:100%;border:0}
+
+/* ---------- carousel ---------- */
+.carousel{position:relative}
+.track{display:flex;height:100%;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.slide{flex:0 0 100%;height:100%;position:relative}
+.slide video{width:100%;height:100%;object-fit:cover;background:#000}
+/* for a clip whose aspect does not match the frame: letterbox instead of cropping */
+.slide[data-fit="contain"] video{object-fit:contain}
+.slide .slot{height:100%;aspect-ratio:auto;opacity:.75;color:#8D96AE}
+.cnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:42px;height:42px;border:3px solid #000;background:#fff;color:#000;cursor:pointer;
+  font:700 22px/1 var(--mono);display:flex;align-items:center;justify-content:center;
+  box-shadow:4px 4px 0 #000;transition:background .12s,transform .08s}
+.cnav:hover{background:var(--accent);color:#fff}
+.cnav:active{transform:translateY(-50%) translate(2px,2px);box-shadow:2px 2px 0 #000}
+.cnav.prev{left:-56px}
+.cnav.next{right:-56px}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:13px}
+/* buttons do not inherit colour by default, so the dots went black on dark sections */
+.dot{width:10px;height:10px;padding:0;color:inherit;border:2px solid currentColor;
+  background:transparent;cursor:pointer}
+.dot[aria-current="true"]{background:currentColor}
+
+.slot{border:2px dashed currentColor;opacity:.5;display:flex;align-items:center;
+  justify-content:center;text-align:center;padding:14px;font-size:12px;line-height:1.4;
+  aspect-ratio:9/16}
+
+/* ---------- about (light, first screen) ---------- */
+.about{background:var(--paper);padding:56px 0;border-bottom:3px solid #000}
+.about-grid{display:grid;grid-template-columns:minmax(280px,430px) minmax(0,1fr);
+  gap:56px;align-items:start}
+.about-grid .photo{order:-1}   /* photo on the left, text still first in the DOM */
+.about h1{font:700 clamp(30px,4.8vw,54px)/1.02 var(--display);text-transform:uppercase}
+.about h1 em{font-style:normal;color:var(--accent)}
+.about .lede{margin-top:18px;font-size:clamp(18px,1.62vw,22px);line-height:1.55;color:#2E2E2C}
+.about .lede:first-of-type{margin-top:22px}
+.about .lede b{font-weight:700;color:#000}
+.photo{border:3px solid #000;aspect-ratio:3/4;overflow:hidden;background:var(--paper-2);
+  position:relative;box-shadow:8px 8px 0 #000}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo .ph{position:absolute;inset:10px;border:2px dashed var(--ink-dim);color:var(--ink-dim);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:14px;font-size:12px;line-height:1.5}
+
+/* ---------- hero (dark, MJS) ---------- */
+/* one layout, colours swapped per project through these four variables */
+.hero{--sec:var(--game);--sec-2:var(--game-2);--on:var(--on-game);--on-dim:var(--on-game-dim);
+  background:var(--sec);color:var(--on);padding:56px 0;border-bottom:3px solid #000}
+.hero.mojo{--sec:var(--mojo);--sec-2:var(--mojo-2);--on:var(--on-mojo);--on-dim:var(--on-mojo-dim)}
+.hero.juicy{--sec:var(--juicy);--sec-2:var(--juicy-2);--on:var(--on-juicy);--on-dim:var(--on-juicy-dim)}
+.hero.spy{--sec:var(--spy);--sec-2:var(--spy-2);--on:var(--on-spy);--on-dim:var(--on-spy-dim)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,var(--media-w,400px));
+  gap:84px;align-items:center}   /* wide enough that carousel arrows clear the text */
+.hero.wide{--media-w:560px}          /* for 16:9 media */
+/* alternate the side the video sits on, section by section */
+.hero.flip .hero-grid{grid-template-columns:minmax(300px,var(--media-w,400px)) minmax(0,1fr)}
+.hero.flip .media{order:-1}
+.hero.dark{--sec:#141414;--sec-2:#1F1F1F;--on:var(--paper);--on-dim:#9A968C}
+.hero.stone{--sec:#D9D4C6;--sec-2:#CBC5B4;--on:#141414;--on-dim:#575345}
+.hero.plain{--sec:var(--paper);--sec-2:#fff;--on:#000;--on-dim:var(--ink-dim)}
+.hero h1{font:700 clamp(34px,5.6vw,66px)/.98 var(--display);text-transform:uppercase}
+.kicker{display:inline-block;background:var(--highlight);color:#000;border:2px solid #000;
+  padding:5px 9px;font:700 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:18px}
+.hero .lede{margin-top:20px;font-size:clamp(18px,1.5vw,21px);
+  line-height:1.45;color:var(--on-dim)}
+.hero .lede b{color:var(--on)}
+.vid-cap{margin-top:9px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--on-dim);text-align:center}
+.hero .kicker{background:var(--on);color:var(--sec);border-color:#000}
+
+.hero ul.pts li::before{color:var(--on)}
+.hero .btn{background:var(--sec-2);color:var(--on);border-color:#000;box-shadow:4px 4px 0 #000}
+.hero .btn.primary{background:var(--accent);color:#fff;border-color:#000;box-shadow:4px 4px 0 #000}
+.hero .badge.solo{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---------- stats ---------- */
+.stats{background:var(--ink);color:var(--paper);border-bottom:3px solid #000}
+.stats-in{max-width:var(--wrap);margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:24px 20px;border-right:2px solid #2E2E2C}
+.stat:last-child{border-right:0}
+.stat .n{font:700 clamp(24px,3.6vw,34px)/1 var(--display);color:var(--highlight)}
+.stat .l{margin-top:6px;font-size:12px;line-height:1.4;color:#B5B3AC}
+
+/* ---------- cat journey ---------- */
+.cj-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:38px;align-items:center}
+
+/* ---------- team reel ---------- */
+
+
+/* ---------- now ---------- */
+.now{background:var(--card)}
+.now-in{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:30px;align-items:start}
+
+/* ---------- contact ---------- */
+.contact{background:var(--accent);color:#fff;border-bottom:0}
+.contact .num{background:#fff;color:var(--accent)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  border:3px solid #000;background:#fff;color:#000}
+.ct{padding:21px;border-right:2px solid #000}
+.ct:last-child{border-right:0}
+.ct .k{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px}
+.ct a{font-weight:700;border-bottom:3px solid var(--accent);word-break:break-all}
+.ct a:hover{background:var(--accent);color:#fff}
+
+footer{background:var(--night);color:var(--on-night-dim);padding:24px 0;font-size:12px}
+.foot-in{max-width:var(--wrap);margin:0 auto;padding:0 24px;display:flex;
+  justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero-grid,.hero.flip .hero-grid{grid-template-columns:1fr;gap:30px}
+  .hero-grid .media{max-width:300px;margin:0 auto}
+  .media .frame.v,.media .frame.t,.media .frame.i,.media .frame.p{width:100%}
+  .hero.flip .media{order:0}   /* one column: text always leads */
+  .hero.wide .media{max-width:520px}
+  .about-grid{grid-template-columns:1fr;gap:28px}
+  .about-grid .photo{max-width:320px;order:-1}
+  .cnav.prev{left:8px}
+  .cnav.next{right:8px}
+  .cj-grid{grid-template-columns:1fr;gap:26px}
+    .now-in{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:720px){
+  .nav-links{display:none}
+  .stats-in{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:2px solid #2E2E2C}
+  .stat:last-child{border-bottom:0}
+  .ct{border-right:0;border-bottom:2px solid #000}
+  .ct:last-child{border-bottom:0}
+  section{padding:46px 0}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top">ALEXANDER MEDNIS<i>_</i></a>
+    <div class="nav-links">
+      <a href="#top">About</a>
+      <a href="#mjs">Projects</a>
+      <a href="#contact">Contacts</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="top">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <h1>Hi, I am Alexander,<br><em>and here is my portfolio</em></h1>
+        <p class="lede">I am a Unity developer with <b class="since" data-from="2023-01-01">3.5 years</b> of commercial experience. Casual, action, multiplayer and social casino.</p>
+        <p class="lede">I play games, I make games, and then I play the ones I made, and thousands of people play them along with me. I like building something cool, seeing the result of my work and admiring the progress...</p>
+        <p class="lede">So I decided to make myself a portfolio, so that you could admire what I made too...</p>
+      </div>
+      <div class="photo">
+        <!-- drop the photo at portfolio/media/photo.jpg and this fills in -->
+        <img src="media/ava.jpg" alt="Alexander Mednis"
+             onerror="this.remove()"
+             onload="this.nextElementSibling.remove()">
+        <span class="ph">photo.jpg<br>goes here</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 MISSION JET SHIELD ============ -->
+<header class="hero" data-project="mission-jet-shield">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div id="mjs">
+        <span class="kicker">01 / Solo</span>
+        <h1>Mission Jet Shield</h1>
+        <p class="lede">Arcade shooter with jets, built alone in my free time: gameplay, multiplayer, deploy, backend, launch and post-release data-driven iterations.</p>
+        <ul class="pts big">
+          <li>Tutorial funnel taken from 62.9% to 92.6%.</li>
+          <li>Store listing localized into 79 languages, with screenshots localized into 21 of them.</li>
+          <li>1,600 pre-registrations at launch, no UA budget.</li>
+        </ul>
+        <div class="links">
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.yaskravicontent.missionjetshield&amp;hl=en">Google Play</a>
+        </div>
+      </div>
+      <div class="media">
+        <!-- add a video: one more .slide, nothing else to change -->
+        <div class="carousel" data-carousel>
+          <button class="cnav prev" type="button" aria-label="Previous video">&lsaquo;</button>
+          <div class="frame v">
+            <div class="track">
+              <div class="slide">
+                <video data-src="media/mjs.mp4" poster="media/mjs.jpg" muted loop playsinline preload="none"></video>
+              </div>
+              <div class="slide">
+                <video data-src="media/mjs-wave5.mp4" poster="media/mjs-wave5.jpg" muted loop playsinline preload="none"></video>
+              </div>
+              <div class="slide">
+                <video data-src="media/mjs-wave10.mp4" poster="media/mjs-wave10.jpg" muted loop playsinline preload="none"></video>
+              </div>
+            </div>
+          </div>
+          <button class="cnav next" type="button" aria-label="Next video">&rsaquo;</button>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ============ 02 CAT JOURNEY ============ -->
+<header class="hero plain wide flip" id="cat" data-project="cat-journey">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">02 / Yaskravi</span>
+        <h1>Cat Journey</h1>
+        <p class="lede">2D action platformer, my first release. I took part in the full development cycle: core gameplay, level building, SDK integration and post-release support.</p>
+        <div class="links">
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.yaskravicontent.catjourney&amp;hl=en&amp;gl=US">Google Play</a>
+          <a class="btn" href="https://apps.apple.com/ru/app/cat-journey-action-platformer/id6471379757">App Store</a>
+        </div>
+      </div>
+      <div class="media">
+        <div class="frame h">
+          <!-- youtube facade: only a thumbnail until clicked -->
+          <button class="facade" data-yt="CD9piVHMPgI" aria-label="Play Cat Journey trailer">
+            <span class="play"></span>
+            <span class="cap">Trailer &middot; YouTube</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 03 MOJO MATCH 3D ============ -->
+<header class="hero mojo" id="mojo" data-project="mojo">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">03 / Essence Games</span>
+        <h1>Mojo Match 3D</h1>
+        <p class="lede">Merge-3 casual puzzle. I joined when the project was already in live ops. I mostly worked on the meta mechanics and mock user challenges, which you can see at the end of the video.</p>
+        <div class="links">
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.essence.mojo&amp;hl=en">Google Play</a>
+          <a class="btn" href="https://apps.apple.com/in/app/mojo-match-3d/id6473197896">App Store</a>
+        </div>
+      </div>
+      <div class="media">
+        <div class="carousel" data-carousel>
+          <button class="cnav prev" type="button" aria-label="Previous video">&lsaquo;</button>
+          <div class="frame t">
+            <div class="track">
+              <div class="slide">
+                <video data-src="media/mojo.mp4" poster="media/mojo.jpg" muted loop playsinline preload="none"></video>
+              </div>
+            </div>
+          </div>
+          <button class="cnav next" type="button" aria-label="Next video">&rsaquo;</button>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ============ 03.1 MOJO CREATIVES (4:5) ============ -->
+<header class="hero stone flip" id="creatives" data-project="creatives">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">03.1 / Essence Games</span>
+        <h1>Marketing creatives</h1>
+        <p class="lede">Built core gameplay overrides in Unity on top of Mojo Match 3D, so that different marketing creatives could be recorded straight from the game.</p>
+      </div>
+      <div class="media">
+        <div class="carousel" data-carousel>
+          <button class="cnav prev" type="button" aria-label="Previous creative">&lsaquo;</button>
+          <div class="frame p">
+            <div class="track">
+              <div class="slide">
+                <video data-src="media/cr-conveyor-food.mp4" poster="media/cr-conveyor-food.jpg" muted loop playsinline preload="none"></video>
+              </div>
+              <div class="slide">
+                <video data-src="media/cr-conveyor-balls.mp4" poster="media/cr-conveyor-balls.jpg" muted loop playsinline preload="none"></video>
+              </div>
+              <div class="slide">
+                <video data-src="media/cr-deca3-balls.mp4" poster="media/cr-deca3-balls.jpg" muted loop playsinline preload="none"></video>
+              </div>
+              <div class="slide">
+                <video data-src="media/cr-deca3-food.mp4" poster="media/cr-deca3-food.jpg" muted loop playsinline preload="none"></video>
+              </div>
+            </div>
+          </div>
+          <button class="cnav next" type="button" aria-label="Next creative">&rsaquo;</button>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 04 JUICYJONG ============ -->
+<header class="hero juicy" id="jong" data-project="juicyjong">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">04 / Essence Games</span>
+        <h1>JuicyJong</h1>
+        <p class="lede">A small casual puzzle made with the team at Essence Games.</p>
+        <div class="links">
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.essence.slidejong&amp;hl=en">Google Play</a>
+          <a class="btn" href="https://apps.apple.com/in/app/juicyjong/id6739435919">App Store</a>
+        </div>
+      </div>
+      <div class="media">
+        <div class="frame t">
+          <video data-src="media/jong.mp4" poster="media/jong.jpg" muted loop playsinline preload="none"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 05 SPY & SLAY ============ -->
+<header class="hero spy flip" id="spy" data-project="spy-slay">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">05 / Essence Games</span>
+        <h1>Spy &amp; Slay</h1>
+        <p class="lede">Top-down stealth roguelite in neon noir. I worked on the early stages, prototyping the core mechanics, and wrote the procedural level generator for the game.</p>
+        <div class="links">
+          <a class="btn primary" href="https://apps.apple.com/in/app/spy-slay/id6745016904">App Store</a>
+        </div>
+      </div>
+      <div class="media">
+        <div class="frame i">
+          <video data-src="media/spy.mp4" poster="media/spy.jpg" muted loop playsinline preload="none"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NOW ============ -->
+<section class="now">
+  <div class="wrap">
+    <div class="now-in">
+      <div class="head" style="margin:0">
+        <span class="num">06</span>
+        <h2 class="title">Now</h2>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--ink-dim);margin-bottom:11px">
+          Custom Games Studio &middot; social casino, 10M+ installs
+        </p>
+        <ul class="pts">
+          <li>Slot mechanics in C# and Lua, from GDD to release.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="head">
+      <span class="num">07</span>
+      <h2 class="title">Contact</h2>
+    </div>
+    <div class="cgrid">
+      <div class="ct"><div class="k">Email</div><a href="mailto:mednissasha@gmail.com">mednissasha@gmail.com</a></div>
+      <div class="ct"><div class="k">LinkedIn</div><a href="https://www.linkedin.com/in/alexander-mednis-097aa724b/">Alexander Mednis</a></div>
+      <div class="ct"><div class="k">GitHub</div><a href="https://github.com/SashaMed">SashaMed</a></div>
+      <div class="ct"><div class="k">Telegram</div><a href="https://t.me/sasha_netnika">@sasha_netnika</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-in">
+    <span>Alexander Mednis &middot; Unity developer portfolio</span>
+  </div>
+</footer>
+
+<script>
+// ---------- analytics ----------
+// Pageviews arrive on their own from the script in <head>. Everything below is
+// sent by hand: what got watched, what got clicked, how far people scrolled.
+// If the script is blocked or missing, every call here quietly does nothing.
+function track(path, title) {
+  if (window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path: path, title: title || path, event: true });
+  }
+}
+function projectOf(el) {
+  var s = el.closest('[data-project]');
+  return s ? s.dataset.project : 'page';
+}
+function clipOf(el) {
+  var src = el.dataset.src || el.getAttribute('src') || '';
+  return src.split('/').pop().replace(/\.[a-z0-9]+$/i, '') || 'video';
+}
+var trackedOnce = {};
+function trackOnce(path) {
+  if (trackedOnce[path]) return;
+  trackedOnce[path] = true;
+  track(path);
+}
+
+// Years of experience, counted from the start date and stepped down to whole
+// half years. Rounding down on purpose: never claim more time than has passed.
+document.querySelectorAll('.since').forEach(function (el) {
+  var from = new Date(el.dataset.from), now = new Date();
+  var months = (now.getFullYear() - from.getFullYear()) * 12 + (now.getMonth() - from.getMonth());
+  if (now.getDate() < from.getDate()) months -= 1;
+  var years = Math.floor(months / 6) / 2;
+  if (years <= 0) return;                                   // keep the written text
+  el.textContent = (years % 1 ? years.toFixed(1) : years) + (years === 1 ? ' year' : ' years');
+});
+
+// Facades: nothing heavier than a thumbnail is fetched until the user clicks.
+document.querySelectorAll('.facade').forEach(function (el) {
+  var yt = el.dataset.yt;
+  if (yt) el.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg)';
+  else if (el.dataset.poster) el.style.backgroundImage = 'url(' + el.dataset.poster + ')';
+
+  el.addEventListener('click', function () {
+    var frame = el.parentNode, node;
+    // youtube refuses to embed into a file:// page (origin is null, error 153)
+    if (yt && location.protocol === 'file:') {
+      window.open('https://www.youtube.com/watch?v=' + yt, '_blank', 'noopener');
+      return;
+    }
+    track('play/' + projectOf(el) + '/' + (yt ? 'trailer' : clipOf(el)));
+    if (yt) {
+      node = document.createElement('iframe');
+      node.src = 'https://www.youtube.com/embed/' + yt + '?autoplay=1&rel=0';
+      node.allow = 'autoplay; encrypted-media; picture-in-picture';
+      node.allowFullscreen = true;
+      node.title = 'Video';
+    } else {
+      node = document.createElement('video');
+      node.src = el.dataset.src;
+      node.controls = true;
+      node.autoplay = true;
+      node.playsInline = true;
+      node.loop = true;
+      node.muted = true;
+    }
+    frame.replaceChild(node, el);
+  });
+});
+
+// Carousels. Two rules keep the page light:
+//   nothing downloads until the carousel is actually on screen,
+//   and only the slide being looked at ever gets a src.
+document.querySelectorAll('[data-carousel]').forEach(function (car) {
+  var track = car.querySelector('.track');
+  var slides = Array.prototype.slice.call(track.children);
+  var dots = car.parentNode.querySelector('.dots');
+  var i = 0, awake = false;
+
+  // a single clip is not a carousel: drop the controls
+  if (slides.length < 2) {
+    car.querySelector('.prev').remove();
+    car.querySelector('.next').remove();
+    if (dots) dots.remove();
+  } else {
+    slides.forEach(function (s, n) {
+      if (!dots) return;
+      var d = document.createElement('button');
+      d.className = 'dot';
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Video ' + (n + 1));
+      d.addEventListener('click', function () { go(n); });
+      dots.appendChild(d);
+    });
+    car.querySelector('.prev').addEventListener('click', function () { go(i - 1); });
+    car.querySelector('.next').addEventListener('click', function () { go(i + 1); });
+  }
+
+  function go(n) {
+    i = (n + slides.length) % slides.length;
+    track.style.transform = 'translateX(' + (-100 * i) + '%)';
+    slides.forEach(function (s, k) {
+      var v = s.querySelector('video');
+      if (!v) return;
+      if (k === i && awake) {
+        if (!v.src && v.dataset.src) v.src = v.dataset.src;
+        v.play().catch(function () {});
+      } else {
+        v.pause();
+      }
+    });
+    if (dots) Array.prototype.forEach.call(dots.children, function (d, k) {
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+  }
+
+  go(0);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      awake = entries[0].isIntersecting;
+      go(i);
+    }, { rootMargin: '200px' }).observe(car);
+  } else {
+    awake = true;
+    go(0);
+  }
+});
+
+// Self-hosted videos below the fold: load when they come close, pause when they leave.
+// carousels manage their own slides, so skip anything inside one
+var lazy = Array.prototype.filter.call(
+  document.querySelectorAll('video[data-src]'),
+  function (v) { return !v.closest('[data-carousel]'); }
+);
+if (lazy.length && 'IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) v.src = v.dataset.src;
+        v.play().catch(function () {});
+      } else {
+        v.pause();
+      }
+    });
+  }, { rootMargin: '300px' });
+  lazy.forEach(function (v) { io.observe(v); });
+}
+
+// ---------- analytics events ----------
+
+// A clip actually started playing. Fires once per clip, however often it loops
+// or scrolls back into view.
+document.querySelectorAll('video').forEach(function (v) {
+  v.addEventListener('playing', function () {
+    trackOnce('play/' + projectOf(v) + '/' + clipOf(v));
+  });
+});
+
+// Someone bothered to look past the first clip of a project.
+document.querySelectorAll('.cnav').forEach(function (b) {
+  b.addEventListener('click', function () {
+    track('carousel/' + projectOf(b));
+  });
+});
+
+// Outbound clicks: the only thing on this page that counts as an action.
+document.querySelectorAll('a[href]').forEach(function (a) {
+  var href = a.getAttribute('href'), kind = null;
+  if (/play\.google\.com/.test(href))      kind = 'google-play';
+  else if (/apps\.apple\.com/.test(href))  kind = 'app-store';
+  else if (/^mailto:/.test(href))          kind = 'email';
+  else if (/linkedin\.com/.test(href))     kind = 'linkedin';
+  else if (/github\.com/.test(href))       kind = 'github';
+  else if (/t\.me/.test(href))             kind = 'telegram';
+  if (!kind) return;
+  a.addEventListener('click', function () {
+    var p = projectOf(a);
+    track(p === 'page' ? 'contact/' + kind : 'store/' + p + '/' + kind);
+  });
+});
+
+// How far down the page people get, section by section.
+if ('IntersectionObserver' in window) {
+  var reach = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      trackOnce('reach/' + (e.target.dataset.project || e.target.id || 'section'));
+      reach.unobserve(e.target);
+    });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('[data-project], #contact').forEach(function (s) {
+    reach.observe(s);
+  });
+}
+</script>
+
+</body>
+</html>
